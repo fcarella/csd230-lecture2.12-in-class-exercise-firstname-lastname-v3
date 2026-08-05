@@ -47,16 +47,20 @@ public class WebSecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable()) // Stateless APIs disable CSRF
                 .authorizeHttpRequests(auth -> auth
-                        // 1. PERMIT the React "Front Door" and its compiled assets
+                        // 1. PUBLIC: Handshake, Login Page, and Static Assets
                         .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico").permitAll()
-
-
-                        // 2. PERMIT the Handshake paths
                         .requestMatchers("/api/auth/token", "/h2-console/**", "/error").permitAll()
 
+                        // 2. WRITE OPERATIONS: Strictly ADMIN ONLY
+                        // We filter by HTTP method first to restrict edits, additions, and deletions
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/rest/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/rest/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/rest/**").hasRole("ADMIN")
 
-                        // 3. SECURE the Data paths
-                        .requestMatchers("/api/rest/**").hasAnyRole("ADMIN", "USER")
+                        // 3. READ OPERATIONS: Both roles can fetch catalog data
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/rest/**").hasAnyRole("ADMIN", "USER")
+
+                        // 4. CATCH-ALL: Anything else must be authenticated
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -65,6 +69,7 @@ public class WebSecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
                 .build();
     }
+
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
