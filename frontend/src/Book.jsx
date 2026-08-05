@@ -13,8 +13,8 @@ function Book({ id, title, author, price, onDelete, onUpdate }) {
             price: parseFloat(tempPrice),
             copies: 10
         };
-        onUpdate(id, updatedBook); // Call parent function
-        setIsEditing(false);       // Exit edit mode
+        onUpdate(id, updatedBook);
+        setIsEditing(false);
     };
 
     if (isEditing) {
@@ -45,4 +45,3 @@ function Book({ id, title, author, price, onDelete, onUpdate }) {
 }
 
 export default Book;
-

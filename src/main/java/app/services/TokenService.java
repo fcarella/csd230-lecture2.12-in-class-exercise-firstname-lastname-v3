@@ -27,10 +27,13 @@ public class TokenService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("self")
                 .issuedAt(now)
-                .expiresAt(now.plus(1, ChronoUnit.HOURS))
+                // Temporarily configured for 10-second testing:
+                .expiresAt(now.plus(10, ChronoUnit.SECONDS))
+//                .expiresAt(now.plus(1, ChronoUnit.HOURS))
                 .subject(authentication.getName())
-                .claim("scope", scope) // Standard OAuth2 claim name
+                .claim("scope", scope)
                 .build();
+
 
         return this.encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
     }
